@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>RWD Invoice + Clock Add-On</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div>
+      <h1>Rolling Wrench Diesel</h1>
+      <p>Invoice • Quote • Work Order • Two-Clock Add-On</p>
+    </div>
+    <button id="settingsBtn" class="ghost">Settings</button>
+  </header>
+
+  <main class="shell">
+    <section class="panel hero">
+      <div>
+        <h2>Today</h2>
+        <p id="todayStamp"></p>
+      </div>
+      <div class="money-card">
+        <span>Total running labor</span>
+        <strong id="totalRunningMoney">$0.00</strong>
+      </div>
+    </section>
+
+    <section class="grid two">
+      <article class="panel clock-card" data-clock="A">
+        <h2>Clock A</h2>
+        <label>Customer <input id="clockACustomer" placeholder="Customer / company"></label>
+        <label>Job / Unit <input id="clockAJob" placeholder="Truck #, VIN, or job"></label>
+        <div class="clock-display" id="clockATime">00:00:00</div>
+        <div class="clock-money" id="clockAMoney">$0.00</div>
+        <div class="actions">
+          <button onclick="RWDClock.start('A')">Start</button>
+          <button onclick="RWDClock.pause('A')" class="warn">Pause</button>
+          <button onclick="RWDClock.stop('A')" class="danger">Stop</button>
+          <button onclick="RWDClock.addToInvoice('A')" class="secondary">Add Labor</button>
+        </div>
+      </article>
+
+      <article class="panel clock-card" data-clock="B">
+        <h2>Clock B</h2>
+        <label>Customer <input id="clockBCustomer" placeholder="Customer / company"></label>
+        <label>Job / Unit <input id="clockBJob" placeholder="Truck #, VIN, or job"></label>
+        <div class="clock-display" id="clockBTime">00:00:00</div>
+        <div class="clock-money" id="clockBMoney">$0.00</div>
+        <div class="actions">
+          <button onclick="RWDClock.start('B')">Start</button>
+          <button onclick="RWDClock.pause('B')" class="warn">Pause</button>
+          <button onclick="RWDClock.stop('B')" class="danger">Stop</button>
+          <button onclick="RWDClock.addToInvoice('B')" class="secondary">Add Labor</button>
+        </div>
+      </article>
+    </section>
+
+    <section class="panel builder">
+      <div class="section-title">
+        <h2>Document Builder</h2>
+        <select id="docType">
+          <option value="Invoice">Invoice</option>
+          <option value="Quote">Quote</option>
+          <option value="Work Order">Work Order</option>
+        </select>
+      </div>
+
+      <div class="grid three">
+        <label>Document # <input id="docNumber" readonly></label>
+        <label>Date <input id="docDate" type="date"></label>
+        <label>Status
+          <select id="docStatus"><option>Draft</option><option>Sent</option><option>Approved</option><option>Paid</option><option>Unpaid</option></select>
+        </label>
+      </div>
+
+      <div class="grid two">
+        <fieldset>
+          <legend>Customer</legend>
+          <label>Name / Company <input id="customerName"></label>
+          <label>Phone <input id="customerPhone" inputmode="tel"></label>
+          <label>Email <input id="customerEmail" type="email"></label>
+          <label>Address <textarea id="customerAddress"></textarea></label>
+        </fieldset>
+        <fieldset>
+          <legend>Vehicle / Unit</legend>
+          <label>Unit # <input id="unitNumber"></label>
+          <label>VIN <input id="vin"></label>
+          <label>Year / Make / Model <input id="vehicle"></label>
+          <label>Mileage <input id="mileage"></label>
+        </fieldset>
+      </div>
+
+      <fieldset>
+        <legend>Labor</legend>
+        <div id="laborRows"></div>
+        <button onclick="RWDInvoice.addLaborRow()" class="secondary">+ Add Labor</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Parts</legend>
+        <div id="partRows"></div>
+        <button onclick="RWDInvoice.addPartRow()" class="secondary">+ Add Part</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>Notes / Repair Description</legend>
+        <textarea id="notes" placeholder="Complaint, cause, correction, warranty notes, advisories..."></textarea>
+      </fieldset>
+
+      <section class="totals">
+        <label>Service Call <input id="serviceCall" type="number" step="0.01" value="0"></label>
+        <label>Tax % <input id="taxRate" type="number" step="0.01" value="0"></label>
+        <div><span>Labor</span><strong id="laborTotal">$0.00</strong></div>
+        <div><span>Parts</span><strong id="partsTotal">$0.00</strong></div>
+        <div><span>Tax</span><strong id="taxTotal">$0.00</strong></div>
+        <div class="grand"><span>Total</span><strong id="grandTotal">$0.00</strong></div>
+      </section>
+
+      <div class="actions sticky-actions">
+        <button onclick="RWDInvoice.saveDraft()">Save Draft</button>
+        <button onclick="RWDInvoice.saveFinal()">Save Final</button>
+        <button onclick="RWDInvoice.printPDF()" class="secondary">Print / PDF</button>
+        <button onclick="RWDInvoice.textCustomer()" class="secondary">Text</button>
+        <button onclick="RWDInvoice.emailCustomer()" class="secondary">Email</button>
+        <button onclick="RWDInvoice.clearForm()" class="danger">Clear</button>
+      </div>
+    </section>
+
+    <section class="panel saved">
+      <div class="section-title">
+        <h2>Saved Documents</h2>
+        <button onclick="RWDInvoice.exportBackup()" class="secondary">Export Backup</button>
+      </div>
+      <div id="savedList"></div>
+    </section>
+  </main>
+
+  <template id="laborRowTpl">
+    <div class="line-row labor-row">
+      <input placeholder="Labor description" class="desc">
+      <input type="number" step="0.01" placeholder="Hours" class="hours">
+      <input type="number" step="0.01" placeholder="Rate" class="rate">
+      <strong class="row-total">$0.00</strong>
+      <button class="danger mini" onclick="this.closest('.line-row').remove(); RWDInvoice.calculate();">×</button>
+    </div>
+  </template>
+  <template id="partRowTpl">
+    <div class="line-row part-row">
+      <input placeholder="Part # / description" class="desc">
+      <input type="number" step="0.01" placeholder="Qty" class="qty">
+      <input type="number" step="0.01" placeholder="Each" class="price">
+      <strong class="row-total">$0.00</strong>
+      <button class="danger mini" onclick="this.closest('.line-row').remove(); RWDInvoice.calculate();">×</button>
+    </div>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
